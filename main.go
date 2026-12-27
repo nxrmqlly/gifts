@@ -97,11 +97,6 @@ func (ro *Router) Handle(pattern string, f http.HandlerFunc, mws ...Middleware) 
 func main() {
 	godotenv.Load()
 	ctx := context.Background()
-
-	hash := os.Getenv("ADMIN_PASSWORD_HASH")
-	log.Printf("hash loaded: %t, length: %d", hash != "", len(hash))
-	log.Printf("password matches: %t", verifyPassword(hash, "secret123"))
-
 	fmt.Println("hello, world!")
 
 	if err := store.Migrate(ctx, os.Getenv("POSTGRES_CONNSTR")); err != nil {
