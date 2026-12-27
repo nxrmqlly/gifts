@@ -1,0 +1,26 @@
+{{ define "new" }}
+<main>
+	<h1>new gift</h1>
+
+	<form method="POST" action="/new">
+		<label>
+			message
+			<textarea name="message" required></textarea>
+		</label>
+
+		<label>
+			secret (optional)
+			<textarea name="secret"></textarea>
+		</label>
+
+		<label>
+			max views (leave blank for unlimited)
+			<input type="number" name="max_views" min="1">
+		</label>
+
+		<button type="submit">create gift</button>
+	</form>
+
+	<a href="/manage">back to gifts</a>
+</main>
+{{ end }}

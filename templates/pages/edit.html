@@ -1,0 +1,36 @@
+{{ define "edit" }}
+<main>
+	<h1>edit gift</h1>
+
+	<form method="POST" action="/manage/{{ .Data.ID }}/edit">
+		<label>
+			message
+			<textarea name="message" required>{{ .Data.Message }}</textarea>
+		</label>
+
+		<label>
+			secret
+			<textarea name="secret">{{ if .Data.SecretText }}{{ .Data.SecretText }}{{ end }}</textarea>
+		</label>
+
+		<label>
+			max views (blank = unlimited)
+			<input
+				type="number"
+				name="max_views"
+				min="1"
+				value="{{ if .Data.MaxViews }}{{ .Data.MaxViews }}{{ end }}"
+			>
+		</label>
+
+		<label>
+			<input type="checkbox" name="disabled" {{ if .Data.Disabled }}checked{{ end }}>
+			disabled
+		</label>
+
+		<button type="submit">save changes</button>
+	</form>
+
+	<a href="/manage">back to gifts</a>
+</main>
+{{ end }}

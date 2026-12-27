@@ -1,0 +1,171 @@
+:root {
+	/* Gruvbox Light */
+	--bg: #fbf1c7;
+	--bg-soft: #f2e5bc;
+	--bg-muted: #ebdbb2;
+	--fg: #3c3836;
+	--fg-muted: #665c54;
+	--border: #d5c4a1;
+	--accent: #076678;
+	--accent-hover: #458588;
+	--danger: #9d0006;
+	--green: #79740e;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: "Inter", system-ui, -apple-system, sans-serif;
+	font-size: 16px;
+	line-height: 1.6;
+	background: var(--bg);
+	color: var(--fg);
+}
+
+.content {
+	max-width: 600px;
+	margin: 0 auto;
+	padding: 2rem 1rem 3rem;
+}
+
+h1, h2, h3 {
+	line-height: 1.25;
+	margin: 0 0 0.75rem;
+	color: var(--fg);
+}
+
+h1 {
+	font-size: 1.75rem;
+	margin-bottom: 1rem;
+}
+
+h2 {
+	font-size: 1.2rem;
+}
+
+p {
+	margin: 0 0 1rem;
+}
+
+.gift-message {
+	white-space: pre-wrap;
+}
+
+a {
+	color: var(--accent);
+}
+
+a:hover {
+	color: var(--accent-hover);
+}
+
+header {
+	margin-bottom: 1.5rem;
+}
+
+header h1 {
+	margin-bottom: 0.5rem;
+}
+
+header a,
+header form {
+	display: inline-block;
+	margin-right: 0.75rem;
+}
+
+main > a {
+	display: inline-block;
+	margin-top: 1rem;
+}
+
+article {
+	padding: 1rem 0;
+	border-top: 1px solid var(--border);
+}
+
+article:last-of-type {
+	border-bottom: 1px solid var(--border);
+}
+
+article p {
+	margin-bottom: 0.5rem;
+	color: var(--fg-muted);
+	font-size: 0.95rem;
+}
+
+article a,
+article form {
+	display: inline-block;
+	margin-right: 0.75rem;
+	margin-top: 0.25rem;
+}
+
+form {
+	margin: 0 0 1rem;
+}
+
+label {
+	display: block;
+	margin-bottom: 0.9rem;
+	font-weight: 500;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+textarea {
+	display: block;
+	width: 100%;
+	margin-top: 0.35rem;
+	padding: 0.6rem 0.7rem;
+	font: inherit;
+	color: var(--fg);
+	background: #fffdf5;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+}
+
+textarea {
+	min-height: 120px;
+	resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+button:focus {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+input[type="checkbox"] {
+	width: auto;
+	margin-right: 0.5rem;
+}
+
+button {
+	font: inherit;
+	padding: 0.55rem 0.9rem;
+	color: var(--fg);
+	background: var(--bg-muted);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+button:hover {
+	background: #d5c4a1;
+}
+
+pre {
+	padding: 1rem;
+	background: var(--bg-soft);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+}

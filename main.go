@@ -68,13 +68,13 @@ func (ro *Router) routes() error {
 	ro.Handle("GET  /g/{id}", ro.handleGiftView)
 	ro.Handle("POST /g/{id}/reveal", ro.handleGiftReveal)
 
-		ro.Handle("GET  /new", ro.handleNewView, ro.RequireAuth)
-		ro.Handle("POST /new", ro.handleNewPost, ro.RequireAuth)
-	//
-		ro.Handle("GET  /manage", ro.handleManageView, ro.RequireAuth)
-	// 	ro.Handle("GET  /manage/{id}/edit", ro.handleManageEditView, ro.RequireAuth)
-	// 	ro.Handle("POST /manage/{id}/edit", ro.handleManageEdit, ro.RequireAuth)
-	// 	ro.Handle("POST /manage/{id}/delete", ro.handleManageDelete, ro.RequireAuth)
+	ro.Handle("GET  /new", ro.handleNewView, ro.RequireAuth)
+	ro.Handle("POST /new", ro.handleNewPost, ro.RequireAuth)
+
+	ro.Handle("GET  /manage", ro.handleManageView, ro.RequireAuth)
+	ro.Handle("GET  /manage/{id}/edit", ro.handleManageEditView, ro.RequireAuth)
+	ro.Handle("POST /manage/{id}/edit", ro.handleManageEdit, ro.RequireAuth)
+	ro.Handle("POST /manage/{id}/delete", ro.handleManageDelete, ro.RequireAuth)
 
 	ro.Handle("GET /login", ro.handleLoginView)
 	ro.Handle("POST /login", ro.handleLogin)
@@ -95,10 +95,14 @@ func (ro *Router) Handle(pattern string, f http.HandlerFunc, mws ...Middleware) 
 }
 
 func main() {
-	fmt.Println("hello, world!")
-
 	godotenv.Load()
 	ctx := context.Background()
+
+	hash := os.Getenv("ADMIN_PASSWORD_HASH")
+	log.Printf("hash loaded: %t, length: %d", hash != "", len(hash))
+	log.Printf("password matches: %t", verifyPassword(hash, "secret123"))
+
+	fmt.Println("hello, world!")
 
 	if err := store.Migrate(ctx, os.Getenv("POSTGRES_CONNSTR")); err != nil {
 		log.Fatal(err)

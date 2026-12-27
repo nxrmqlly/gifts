@@ -48,9 +48,10 @@ func (ro *Router) Logging(next http.Handler) http.Handler {
 
 func (ro *Router) RequireAuth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		cookie, err := r.Cookie("session")
+		cookie, err := r.Cookie("gifts_session")
+
 		if err != nil || !ro.sessions.Valid(cookie.Value) {
-			http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
 

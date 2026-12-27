@@ -83,6 +83,27 @@ func (q *Queries) GetGift(ctx context.Context, publicID string) (Gift, error) {
 	return i, err
 }
 
+const getGiftByID = `-- name: GetGiftByID :one
+SELECT id, public_id, message, secret_text, disabled, max_views, views, created_at, expires_at FROM gifts WHERE id = $1
+`
+
+func (q *Queries) GetGiftByID(ctx context.Context, id int64) (Gift, error) {
+	row := q.db.QueryRow(ctx, getGiftByID, id)
+	var i Gift
+	err := row.Scan(
+		&i.ID,
+		&i.PublicID,
+		&i.Message,
+		&i.SecretText,
+		&i.Disabled,
+		&i.MaxViews,
+		&i.Views,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+	)
+	return i, err
+}
+
 const listGifts = `-- name: ListGifts :many
 SELECT id, public_id, message, secret_text, disabled, max_views, views, created_at, expires_at FROM gifts ORDER BY created_at DESC
 `
