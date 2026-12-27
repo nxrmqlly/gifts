@@ -1,15 +1,20 @@
 package main
 
 import (
+	"context"
+	"fmt"
 	"html/template"
+	"log"
 	"net/http"
+	"os"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/nxrmqlly/gifts/store"
 )
 
 type Router struct {
-	mux *http.ServeMux
-	// queries   *store.Queries
+	mux       *http.ServeMux
+	queries   *store.Queries
 	pool      *pgxpool.Pool
 	templates *template.Template
 
@@ -17,11 +22,11 @@ type Router struct {
 }
 
 func NewRouter(pool *pgxpool.Pool) (*Router, error) {
-	// queries := store.New(pool)
+	queries := store.New(pool)
 	ro := Router{
-		mux: http.NewServeMux(),
-		// queries: queries,
-		pool: pool,
+		mux:     http.NewServeMux(),
+		queries: queries,
+		pool:    pool,
 	}
 
 	err := ro.routes()
@@ -51,4 +56,42 @@ func (ro *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func (ro *Router) Handle(pattern string, f http.HandlerFunc, mws ...Middleware) {
 	ro.mux.Handle(pattern, Chain(f, append(ro.GlobalMws, mws...)...))
+}
+
+func main() {
+	fmt.Println("hello, world!")
+
+	ctx := context.Background()
+
+	if err := store.Migrate(ctx, os.Getenv("POSTGRES_CONNSTR")); err != nil {
+		log.Fatal(err)
+	}
+	log.Println("migrations: ok")
+
+	poolCfg, err := pgxpool.ParseConfig(os.Getenv("POSTGRES_CONNSTR"))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	pool, err := pgxpool.NewWithConfig(ctx, poolCfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer pool.Close()
+
+	router, err := NewRouter(pool)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Printf("BIND_ADDR ==== %s", os.Getenv("BIND_ADDR"))
+
+	srv := http.Server{
+		Addr:    os.Getenv("BIND_ADDR"),
+		Handler: router,
+	}
+
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Fatal(err)
+	}
 }
