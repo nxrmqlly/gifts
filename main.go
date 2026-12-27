@@ -27,14 +27,20 @@ type Router struct {
 
 func NewRouter(pool *pgxpool.Pool) (*Router, error) {
 	queries := store.New(pool)
-	ro := Router{
-		mux:      http.NewServeMux(),
-		queries:  queries,
-		pool:     pool,
-		sessions: NewSessions(),
+	t, err := parseTemplates()
+	if err != nil {
+		return nil, fmt.Errorf("parse templates: %w", err)
 	}
 
-	err := ro.routes()
+	ro := Router{
+		mux:       http.NewServeMux(),
+		queries:   queries,
+		pool:      pool,
+		templates: t,
+		sessions:  NewSessions(),
+	}
+
+	err = ro.routes()
 	if err != nil {
 		return nil, err
 	}
@@ -61,6 +67,18 @@ func (ro *Router) routes() error {
 
 	ro.Handle("GET  /g/{id}", ro.handleGiftView)
 	ro.Handle("POST /g/{id}/reveal", ro.handleGiftReveal)
+
+	// 	ro.Handle("GET  /new", ro.handleNewView, ro.RequireAuth)
+	// 	ro.Handle("POST /new", ro.handleNewPost, ro.RequireAuth)
+	//
+	// 	ro.Handle("GET  /manage", ro.handleManageView, ro.RequireAuth)
+	// 	ro.Handle("GET  /manage/{id}/edit", ro.handleManageEditView, ro.RequireAuth)
+	// 	ro.Handle("POST /manage/{id}/edit", ro.handleManageEdit, ro.RequireAuth)
+	// 	ro.Handle("POST /manage/{id}/delete", ro.handleManageDelete, ro.RequireAuth)
+
+	ro.Handle("GET /login", ro.handleLoginView)
+	ro.Handle("POST /login", ro.handleLogin)
+	ro.Handle("POST /logout", ro.handleLogout, ro.RequireAuth)
 
 	ro.Handle("/", http.NotFound) // "/" is a catchall for routes not registered above
 	ro.Handle("GET  /404", http.NotFound)

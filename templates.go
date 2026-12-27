@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html/template"
 	"io/fs"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -98,27 +99,16 @@ func (ro *Router) RenderPage(w http.ResponseWriter, r *http.Request, page, title
 		Title: title,
 		Data:  data,
 	}); err != nil {
-		ro.RenderError(w, r, http.StatusInternalServerError, "internal server error")
+		log.Println("err: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
-}
-
-func (ro *Router) RenderError(w http.ResponseWriter, r *http.Request, status int, msg string) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.WriteHeader(status)
-	if r.Header.Get("HX-Request") == "true" {
-		_ = ro.templates.ExecuteTemplate(w, "error_fragment", ErrorPageData{Status: status, Message: msg})
-		return
-	}
-
-	ro.RenderPage(w, r, "error", http.StatusText(status), ErrorPageData{
-		Status: status, StatusText: http.StatusText(status), Message: msg,
-	})
 }
 
 func (ro *Router) RenderFragment(w http.ResponseWriter, r *http.Request, component string, data any) {
 	if err := ro.templates.ExecuteTemplate(w, component, data); err != nil {
-		ro.RenderError(w, r, http.StatusInternalServerError, "internal server error")
+		log.Println("err: %v", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
 }
