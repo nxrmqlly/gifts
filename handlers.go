@@ -27,7 +27,11 @@ func generatePublicID() (string, error) {
 }
 
 func (ro *Router) handleHome(w http.ResponseWriter, r *http.Request) {
-	ro.RenderPage(w, r, "home", "gifts!", nil)
+	site := os.Getenv("SITE_NAME")
+	if site == "" {
+		site = "gifts."
+	}
+	ro.RenderPage(w, r, "home", "gifts!", site)
 }
 
 type giftPageData struct {

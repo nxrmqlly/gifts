@@ -66,7 +66,6 @@ func (ro *Router) routes() error {
 
 	ro.mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServerFS(staticFS)))
 
-	ro.Handle("GET  /g", ro.handleGiftView)
 	ro.Handle("GET  /g/{id}", ro.handleGiftView)
 	ro.Handle("POST /g/{id}/reveal", ro.handleGiftReveal)
 

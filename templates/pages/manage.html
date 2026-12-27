@@ -2,7 +2,7 @@
 <main>
 	<header>
 		<h1>manage gifts</h1>
-		<a href="/new">new gift</a>
+		<a class="button" href="/new">new gift</a>
 		<form method="POST" action="/logout">
 			<button type="submit">logout</button>
 		</form>
@@ -13,13 +13,13 @@
 			<h2>{{ .Message }}</h2>
 
 			<p>
-				ID: {{ .PublicID }} |
-				Views: {{ .Views }} |
+				id: {{ .PublicID }} |
+				views: {{ .Views }} |
 				{{ if .Disabled }}disabled{{ else }}active{{ end }}
 			</p>
 
-			<a href="/g/{{ .PublicID }}">view</a>
-			<a href="/manage/{{ .ID }}/edit">edit</a>
+			<a class="button" href="/g/{{ .PublicID }}">view</a>
+			<a class="button" href="/manage/{{ .ID }}/edit">edit</a>
 
 			<form method="POST" action="/manage/{{ .ID }}/delete"
 				onsubmit="return confirm('Delete this gift?')">

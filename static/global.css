@@ -124,7 +124,8 @@ label {
 input[type="text"],
 input[type="password"],
 input[type="number"],
-textarea {
+textarea,
+.otp-inputs .otp-input {
     display: block;
     width: 100%;
     margin-top: 0.35rem;
@@ -153,18 +154,24 @@ input[type="checkbox"] {
     margin-right: 0.5rem;
 }
 
-button {
+button,
+.button {
+    display: inline-block;
     font: inherit;
-    padding: 0.55rem 0.9rem;
+    padding: 0.4rem 0.85rem;
     color: var(--fg);
     background: var(--bg-muted);
     border: 1px solid var(--border);
     border-radius: 4px;
     cursor: pointer;
+    text-decoration: none;
+    line-height: inherit;
 }
 
-button:hover {
+button:hover,
+.button:hover {
     background: #d5c4a1;
+    color: var(--fg);
 }
 
 pre {
@@ -197,6 +204,8 @@ pre {
 }
 
 footer {
+    border-top: 1px solid var(--border);
+    padding-top: 0.25rem;
     width: 100%;
     color: var(--fg-muted);
     a {
