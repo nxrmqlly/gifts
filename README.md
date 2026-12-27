@@ -4,6 +4,22 @@ gift (codes) giving made simple.
 
 this is a simple, selfhostable, minimal website that lets you share gift codes with your friends with a little message (or just messages, really).
 
+![a gift](./assets/gifted.png)
+
+<details>
+  <summary>view more screenshots</summary>
+
+  ![gifts home page](./assets/gifts_home.png)
+  ![manage gifts page](./assets/manage_gifts.png)
+
+</details>
+
+## sitemap
+
+- `/` - home, enter a code to get a gift
+- `/g/<id>` - the gift page
+- `/manage` - create / edit / delete gifts
+
 ## giving gifts
 
 1. login to the admin panel via `/login`
