@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"embed"
 	"fmt"
 	"html/template"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -38,12 +40,22 @@ func NewRouter(pool *pgxpool.Pool) (*Router, error) {
 	return &ro, nil
 }
 
+//go:embed static
+var staticFS embed.FS
+
 func (ro *Router) routes() error {
 	csrf := http.NewCrossOriginProtection()
 	ro.GlobalMws = append(ro.GlobalMws,
 		ro.Logging,   // the csrf handler should ideally go after logging,
 		csrf.Handler, //     so caught 403s are logged.
 	)
+
+	staticFS, err := fs.Sub(staticFS, "static")
+	if err != nil {
+		return err
+	}
+
+	ro.mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServerFS(staticFS)))
 
 	ro.Handle("/", http.NotFound) // "/" is a catchall for routes not registered above
 	ro.Handle("GET  /404", http.NotFound)
