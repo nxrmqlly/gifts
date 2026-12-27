@@ -1,3 +1,16 @@
 {{ define "gift" }}
-<main></main>
+<main>
+	<h1>you've been gifted!</h1>
+	<p>{{ .Data.Message }}</p>
+
+	{{ if .Data.ShowSecret }}
+		<section>
+			<pre>{{ .Data.Secret }}</pre>
+		</section>
+	{{ else if .Data.IsSecretThere }}
+		<form method="POST" action="/g/{{ .PubID }}/reveal-secret">
+			<button type="submit">reveal secret</button>
+		</form>
+	{{ end }}
+</main>
 {{ end }}

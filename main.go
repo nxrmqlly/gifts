@@ -20,6 +20,7 @@ type Router struct {
 	queries   *store.Queries
 	pool      *pgxpool.Pool
 	templates *template.Template
+	sessions  *Sessions
 
 	GlobalMws []Middleware
 }
@@ -27,9 +28,10 @@ type Router struct {
 func NewRouter(pool *pgxpool.Pool) (*Router, error) {
 	queries := store.New(pool)
 	ro := Router{
-		mux:     http.NewServeMux(),
-		queries: queries,
-		pool:    pool,
+		mux:      http.NewServeMux(),
+		queries:  queries,
+		pool:     pool,
+		sessions: NewSessions(),
 	}
 
 	err := ro.routes()
@@ -56,6 +58,9 @@ func (ro *Router) routes() error {
 	}
 
 	ro.mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServerFS(staticFS)))
+
+	ro.Handle("GET  /g/{id}", ro.handleGiftView)
+	ro.Handle("POST /g/{id}/reveal", ro.handleGiftReveal)
 
 	ro.Handle("/", http.NotFound) // "/" is a catchall for routes not registered above
 	ro.Handle("GET  /404", http.NotFound)

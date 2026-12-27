@@ -29,3 +29,27 @@ func (q *Queries) GetGift(ctx context.Context, publicID string) (Gift, error) {
 	)
 	return i, err
 }
+
+const revealGift = `-- name: RevealGift :one
+UPDATE gifts
+SET views = views + 1
+WHERE public_id = $1
+  AND NOT disabled
+  AND (max_views IS NULL OR views < max_views)
+  AND (expires_at IS NULL OR expires_at > NOW())
+  AND secret_text IS NOT NULL
+RETURNING public_id, message, secret_text
+`
+
+type RevealGiftRow struct {
+	PublicID   string
+	Message    string
+	SecretText *string
+}
+
+func (q *Queries) RevealGift(ctx context.Context, publicID string) (RevealGiftRow, error) {
+	row := q.db.QueryRow(ctx, revealGift, publicID)
+	var i RevealGiftRow
+	err := row.Scan(&i.PublicID, &i.Message, &i.SecretText)
+	return i, err
+}

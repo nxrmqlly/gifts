@@ -39,3 +39,15 @@ func (ro *Router) Logging(next http.Handler) http.Handler {
 		log.Printf("%d %s %s %s", rw.statusCode, elapsed, r.Method, r.URL.Path)
 	})
 }
+
+func (ro *Router) RequireAuth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cookie, err := r.Cookie("session")
+		if err != nil || !ro.sessions.Valid(cookie.Value) {
+			http.Redirect(w, r, "/admin/login", http.StatusSeeOther)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
