@@ -1,0 +1,83 @@
+{{ define "home" }}
+<main>
+	<h1>gifts</h1>
+
+	<form id="gift-code-form" class="otp-form" autocomplete="off">
+		<h2>got a code?</h2>
+		<div class="otp-inputs" aria-label="Gift code">
+			{{ range $i := 8 }}
+				<input class="otp-input" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit {{ $i }}" />
+			{{ end }}
+		</div>
+		<button type="submit">open gift</button>
+	</form>
+</main>
+
+<script>
+	(() => {
+		const form = document.getElementById("gift-code-form");
+		const inputs = Array.from(form.querySelectorAll(".otp-input"));
+
+		const value = () => inputs.map((i) => i.value).join("");
+
+		const focusIndex = (i) => {
+			if (inputs[i]) inputs[i].focus();
+		};
+
+		const goIfComplete = () => {
+			const code = value();
+			if (/^\d{8}$/.test(code)) {
+				window.location.href = "/g/" + code;
+			}
+		};
+
+		inputs.forEach((input, index) => {
+			input.addEventListener("input", (e) => {
+				input.value = input.value.replace(/\D/g, "").slice(-1);
+				if (input.value && index < inputs.length - 1) {
+					focusIndex(index + 1);
+				}
+				goIfComplete();
+			});
+
+			input.addEventListener("keydown", (e) => {
+				if (e.key === "Backspace" && !input.value && index > 0) {
+					focusIndex(index - 1);
+				}
+				if (e.key === "ArrowLeft" && index > 0) {
+					e.preventDefault();
+					focusIndex(index - 1);
+				}
+				if (e.key === "ArrowRight" && index < inputs.length - 1) {
+					e.preventDefault();
+					focusIndex(index + 1);
+				}
+			});
+
+			input.addEventListener("paste", (e) => {
+				const text = (e.clipboardData || window.clipboardData).getData("text") || "";
+				const digits = text.replace(/\D/g, "").slice(0, inputs.length);
+				if (!digits) return;
+				e.preventDefault();
+				digits.split("").forEach((d, i) => {
+					if (inputs[index + i]) inputs[index + i].value = d;
+				});
+				const next = Math.min(index + digits.length, inputs.length - 1);
+				focusIndex(next);
+				goIfComplete();
+			});
+		});
+
+		form.addEventListener("submit", (e) => {
+			e.preventDefault();
+			const code = value();
+			if (/^\d{8}$/.test(code)) {
+				window.location.href = "/g/" + code;
+				return;
+			}
+			const firstEmpty = inputs.find((i) => !i.value);
+			(firstEmpty || inputs[0]).focus();
+		});
+	})();
+</script>
+{{ end }}

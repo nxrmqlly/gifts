@@ -66,6 +66,7 @@ func (ro *Router) routes() error {
 
 	ro.mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServerFS(staticFS)))
 
+	ro.Handle("GET  /g", ro.handleGiftView)
 	ro.Handle("GET  /g/{id}", ro.handleGiftView)
 	ro.Handle("POST /g/{id}/reveal", ro.handleGiftReveal)
 
@@ -77,10 +78,11 @@ func (ro *Router) routes() error {
 	ro.Handle("POST /manage/{id}/edit", ro.handleManageEdit, ro.RequireAuth)
 	ro.Handle("POST /manage/{id}/delete", ro.handleManageDelete, ro.RequireAuth)
 
-	ro.Handle("GET /login", ro.handleLoginView)
+	ro.Handle("GET  /login", ro.handleLoginView)
 	ro.Handle("POST /login", ro.handleLogin)
 	ro.Handle("POST /logout", ro.handleLogout, ro.RequireAuth)
 
+	ro.Handle("GET /{$}", ro.handleHome)
 	ro.Handle("/", http.NotFound) // "/" is a catchall for routes not registered above
 	ro.Handle("GET  /404", http.NotFound)
 

@@ -26,6 +26,10 @@ func generatePublicID() (string, error) {
 	return fmt.Sprintf("%0*d", digits, n.Int64()), nil
 }
 
+func (ro *Router) handleHome(w http.ResponseWriter, r *http.Request) {
+	ro.RenderPage(w, r, "home", "gifts!", nil)
+}
+
 type giftPageData struct {
 	PubID         string
 	Message       string

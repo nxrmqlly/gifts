@@ -21,7 +21,10 @@
         ></script>
 	</head>
 	<body>
-		<div class="content">{{ render .Page . }}</div>
+		<div class="content">
+			{{ render .Page . }}
+			{{ template "footer" }}
+		</div>
 	</body>
 </html>
 
