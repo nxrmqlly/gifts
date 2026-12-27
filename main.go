@@ -9,6 +9,7 @@ import (
 	"os"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/joho/godotenv"
 	"github.com/nxrmqlly/gifts/store"
 )
 
@@ -61,6 +62,7 @@ func (ro *Router) Handle(pattern string, f http.HandlerFunc, mws ...Middleware) 
 func main() {
 	fmt.Println("hello, world!")
 
+	godotenv.Load()
 	ctx := context.Background()
 
 	if err := store.Migrate(ctx, os.Getenv("POSTGRES_CONNSTR")); err != nil {
