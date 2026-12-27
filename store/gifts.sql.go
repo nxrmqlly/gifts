@@ -7,7 +7,60 @@ package store
 
 import (
 	"context"
+	"time"
 )
+
+const createGift = `-- name: CreateGift :one
+INSERT INTO gifts (
+    public_id,
+    message,
+    secret_text,
+    max_views,
+    expires_at
+)
+VALUES ($1, $2, $3, $4, $5)
+RETURNING id, public_id, message, secret_text, disabled, max_views, views, created_at, expires_at
+`
+
+type CreateGiftParams struct {
+	PublicID   string
+	Message    string
+	SecretText *string
+	MaxViews   *int32
+	ExpiresAt  *time.Time
+}
+
+func (q *Queries) CreateGift(ctx context.Context, arg CreateGiftParams) (Gift, error) {
+	row := q.db.QueryRow(ctx, createGift,
+		arg.PublicID,
+		arg.Message,
+		arg.SecretText,
+		arg.MaxViews,
+		arg.ExpiresAt,
+	)
+	var i Gift
+	err := row.Scan(
+		&i.ID,
+		&i.PublicID,
+		&i.Message,
+		&i.SecretText,
+		&i.Disabled,
+		&i.MaxViews,
+		&i.Views,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+	)
+	return i, err
+}
+
+const deleteGift = `-- name: DeleteGift :exec
+DELETE FROM gifts WHERE id = $1
+`
+
+func (q *Queries) DeleteGift(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, deleteGift, id)
+	return err
+}
 
 const getGift = `-- name: GetGift :one
 SELECT id, public_id, message, secret_text, disabled, max_views, views, created_at, expires_at FROM gifts WHERE public_id = $1
@@ -28,6 +81,40 @@ func (q *Queries) GetGift(ctx context.Context, publicID string) (Gift, error) {
 		&i.ExpiresAt,
 	)
 	return i, err
+}
+
+const listGifts = `-- name: ListGifts :many
+SELECT id, public_id, message, secret_text, disabled, max_views, views, created_at, expires_at FROM gifts ORDER BY created_at DESC
+`
+
+func (q *Queries) ListGifts(ctx context.Context) ([]Gift, error) {
+	rows, err := q.db.Query(ctx, listGifts)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Gift
+	for rows.Next() {
+		var i Gift
+		if err := rows.Scan(
+			&i.ID,
+			&i.PublicID,
+			&i.Message,
+			&i.SecretText,
+			&i.Disabled,
+			&i.MaxViews,
+			&i.Views,
+			&i.CreatedAt,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const revealGift = `-- name: RevealGift :one
@@ -51,5 +138,50 @@ func (q *Queries) RevealGift(ctx context.Context, publicID string) (RevealGiftRo
 	row := q.db.QueryRow(ctx, revealGift, publicID)
 	var i RevealGiftRow
 	err := row.Scan(&i.PublicID, &i.Message, &i.SecretText)
+	return i, err
+}
+
+const updateGift = `-- name: UpdateGift :one
+UPDATE gifts
+SET
+    message = $2,
+    secret_text = $3,
+    max_views = $4,
+    expires_at = $5,
+    disabled = $6
+WHERE id = $1
+RETURNING id, public_id, message, secret_text, disabled, max_views, views, created_at, expires_at
+`
+
+type UpdateGiftParams struct {
+	ID         int64
+	Message    string
+	SecretText *string
+	MaxViews   *int32
+	ExpiresAt  *time.Time
+	Disabled   bool
+}
+
+func (q *Queries) UpdateGift(ctx context.Context, arg UpdateGiftParams) (Gift, error) {
+	row := q.db.QueryRow(ctx, updateGift,
+		arg.ID,
+		arg.Message,
+		arg.SecretText,
+		arg.MaxViews,
+		arg.ExpiresAt,
+		arg.Disabled,
+	)
+	var i Gift
+	err := row.Scan(
+		&i.ID,
+		&i.PublicID,
+		&i.Message,
+		&i.SecretText,
+		&i.Disabled,
+		&i.MaxViews,
+		&i.Views,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+	)
 	return i, err
 }

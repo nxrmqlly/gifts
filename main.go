@@ -68,10 +68,10 @@ func (ro *Router) routes() error {
 	ro.Handle("GET  /g/{id}", ro.handleGiftView)
 	ro.Handle("POST /g/{id}/reveal", ro.handleGiftReveal)
 
-	// 	ro.Handle("GET  /new", ro.handleNewView, ro.RequireAuth)
-	// 	ro.Handle("POST /new", ro.handleNewPost, ro.RequireAuth)
+		ro.Handle("GET  /new", ro.handleNewView, ro.RequireAuth)
+		ro.Handle("POST /new", ro.handleNewPost, ro.RequireAuth)
 	//
-	// 	ro.Handle("GET  /manage", ro.handleManageView, ro.RequireAuth)
+		ro.Handle("GET  /manage", ro.handleManageView, ro.RequireAuth)
 	// 	ro.Handle("GET  /manage/{id}/edit", ro.handleManageEditView, ro.RequireAuth)
 	// 	ro.Handle("POST /manage/{id}/edit", ro.handleManageEdit, ro.RequireAuth)
 	// 	ro.Handle("POST /manage/{id}/delete", ro.handleManageDelete, ro.RequireAuth)

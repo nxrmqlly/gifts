@@ -3,8 +3,11 @@ package main
 import (
 	"errors"
 	"net/http"
+	"strconv"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/nxrmqlly/gifts/store"
 )
 
 type giftPageData struct {
@@ -105,4 +108,60 @@ func (ro *Router) handleLogout(w http.ResponseWriter, r *http.Request) {
 	})
 
 	http.Redirect(w, r, "/login", http.StatusSeeOther)
+}
+
+type managePageData struct {
+	gifts []store.Gift
+}
+
+func (ro *Router) handleManageView(w http.ResponseWriter, r *http.Request) {
+	gs, err := ro.queries.ListGifts(r.Context())
+	if err != nil {
+		http.Error(w, "could not load gifts", http.StatusInternalServerError)
+		return
+	}
+	ro.RenderPage(w, r, "manage", "manage gifts", managePageData{gifts: gs})
+}
+
+func (ro *Router) handleNewView(w http.ResponseWriter, r *http.Request) {
+	ro.RenderPage(w, r, "new", "new gift", nil)
+}
+
+func (ro *Router) handleNewPost(w http.ResponseWriter, r *http.Request) {
+	message := strings.TrimSpace(r.FormValue("message"))
+	secret := strings.TrimSpace(r.FormValue("secret"))
+	maxViewsRaw := strings.TrimSpace(r.FormValue("max_views"))
+
+	if message == "" {
+		http.Error(w, "message is required", http.StatusBadRequest)
+		return
+	}
+	var maxViews int32
+	if maxViewsRaw != "" {
+		n, err := strconv.ParseInt(maxViewsRaw, 10, 32)
+		if err != nil || n <= 0 {
+			http.Error(w, "invalid max_views", http.StatusBadRequest)
+			return
+		}
+		maxViews = int32(n)
+	}
+
+	id, err := generatePublicID()
+	if err != nil {
+		http.Error(w, "could not generate ID", http.StatusInternalServerError)
+		return
+	}
+
+	_, err = ro.queries.CreateGift(r.Context(), store.CreateGiftParams{
+		PublicID:   id,
+		Message:    message,
+		SecretText: &secret,
+		MaxViews:   &maxViews,
+	})
+	if err != nil {
+		http.Error(w, "could not create gift", http.StatusInternalServerError)
+		return
+	}
+
+	http.Redirect(w, r, "/manage", http.StatusSeeOther)
 }
