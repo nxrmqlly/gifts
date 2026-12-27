@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"embed"
+	"flag"
 	"fmt"
 	"html/template"
 	"io/fs"
@@ -97,6 +98,14 @@ func (ro *Router) Handle(pattern string, f http.HandlerFunc, mws ...Middleware) 
 func main() {
 	godotenv.Load()
 	ctx := context.Background()
+
+	if handled, err := cli(); handled {
+		if err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+
 	fmt.Println("hello, world!")
 
 	if err := store.Migrate(ctx, os.Getenv("POSTGRES_CONNSTR")); err != nil {
@@ -130,4 +139,26 @@ func main() {
 	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatal(err)
 	}
+}
+
+func cli() (bool, error) {
+	password := flag.String("hash-password", "", "hash a password and print the argon2id hash")
+	flag.Parse()
+
+	if flag.NArg() > 0 {
+		flag.Usage()
+		return true, fmt.Errorf("invalid arguments")
+	}
+
+	if *password == "" {
+		return false, nil
+	}
+
+	hash, err := hashPassword(*password)
+	if err != nil {
+		return true, err
+	}
+
+	fmt.Println(hash)
+	return true, nil
 }
