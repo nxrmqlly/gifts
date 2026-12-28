@@ -8,6 +8,7 @@ services:
       BIND_ADDR: ":8080"
       POSTGRES_CONNSTR: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable"
       ADMIN_PASSWORD_HASH: "${ADMIN_PASSWORD_HASH}"
+      SITE_NAME: "${SITE_NAME}"
     depends_on:
       db:
         condition: service_healthy
