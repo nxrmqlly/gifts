@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 )
@@ -16,9 +17,10 @@ import (
 var templatesFS embed.FS
 
 type PageContext struct {
-	Page  string
-	Title string
-	Data  any
+	Page     string
+	SiteName string
+	Title    string
+	Data     any
 }
 
 // for the custom {{ render .Name .Data }} directive
@@ -94,12 +96,18 @@ type ErrorPageData struct {
 }
 
 func (ro *Router) RenderPage(w http.ResponseWriter, r *http.Request, page, title string, data any) {
+	site := os.Getenv("SITE_NAME")
+	if site == "" {
+		site = "gifts."
+	}
+
 	if err := ro.templates.ExecuteTemplate(w, "layout", PageContext{
-		Page:  page,
-		Title: title,
-		Data:  data,
+		Page:     page,
+		Title:    title,
+		Data:     data,
+		SiteName: site,
 	}); err != nil {
-		log.Println("err: %v", err)
+		log.Printf("err: %v", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
@@ -107,7 +115,7 @@ func (ro *Router) RenderPage(w http.ResponseWriter, r *http.Request, page, title
 
 func (ro *Router) RenderFragment(w http.ResponseWriter, r *http.Request, component string, data any) {
 	if err := ro.templates.ExecuteTemplate(w, component, data); err != nil {
-		log.Println("err: %v", err)
+		log.Printf("err: %v", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}

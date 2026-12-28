@@ -9,8 +9,8 @@ this is a simple, selfhostable, minimal website that lets you share gift codes w
 <details>
   <summary>view more screenshots</summary>
 
-  ![gifts home page](./assets/gifts_home.png)
-  ![manage gifts page](./assets/manage_gifts.png)
+![gifts home page](./assets/gifts_home.png)
+![manage gifts page](./assets/manage_gifts.png)
 
 </details>
 
@@ -45,13 +45,17 @@ docker compose up -d
 
 ## configuration
 
-to get your desired password hash:
+to get your password hash:
 
 ```sh
-docker compose run --rm app --hash-password password-here
+docker compose run --rm app --hash-password <password-here>
 # -> $argon2id$v=19$m=65536,t=1,p=12$...$...
 #    ^^^^^ note the result value above and populate ADMIN_PASSWORD_HASH in your .env with it
 ```
+
+- use that value for `ADMIN_PASSWORD_HASH`
+- `GIFTS_PORT` sets the port that the app binds to
+- `SITE_NAME` sets the title of the site
 
 ## license
 

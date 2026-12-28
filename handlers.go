@@ -31,7 +31,7 @@ func (ro *Router) handleHome(w http.ResponseWriter, r *http.Request) {
 	if site == "" {
 		site = "gifts."
 	}
-	ro.RenderPage(w, r, "home", "gifts!", site)
+	ro.RenderPage(w, r, "home", "", site)
 }
 
 type giftPageData struct {
