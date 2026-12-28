@@ -31,8 +31,8 @@ this is a simple, selfhostable, minimal website that lets you share gift codes w
 
 ```sh
 # 1. clone the repository and cd into it
-git clone https://github.com/nxrmqlly/district
-cd district
+git clone https://github.com/nxrmqlly/gifts
+cd gifts
 
 # 2. rename the config files
 cp example.env .env
@@ -59,4 +59,4 @@ docker compose run --rm app --hash-password <password-here>
 
 ## license
 
-MIT, see [LICENSE](./LICENSE)
+GNU GPLv3.0-or-later, see [LICENSE](./LICENSE)
